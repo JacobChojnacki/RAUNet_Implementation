@@ -79,19 +79,21 @@ def simple_unet_model(shape=(128, 128, 3),
 # ____________________________________________________________________________________________________________________________
 
 # --------------------------------------- RESIDUAL NETWORK PART -----------------------------------------------------#
-def res_conv_block(x, num_filters, kernel_size, dropout, batch_normalization=True):
+def res_conv_block(x, num_filters, kernel_size, dropout, batch_normalization=True, dilation_rate=(1, 1)):
     conv = Conv2D(num_filters, (kernel_size, kernel_size),
-                  padding='same')(x)
+                  padding='same', dilation_rate=dilation_rate)(x)
     if batch_normalization:
         conv = BatchNormalization()(conv)
     conv = tf.keras.layers.Activation('relu')(conv)
 
-    conv = Conv2D(num_filters, (kernel_size, kernel_size),
-                  padding='same')(conv)
-    if batch_normalization:
-        conv = BatchNormalization()(conv)
     if dropout > 0:
         conv = Dropout(dropout)(conv)
+
+    conv = Conv2D(num_filters, (kernel_size, kernel_size),
+                  padding='same', dilation_rate=dilation_rate)(conv)
+    if batch_normalization:
+        conv = BatchNormalization()(conv)
+
 
     shorcut = Conv2D(num_filters, kernel_size=(1, 1), padding='same')(x)
     if batch_normalization:
@@ -191,12 +193,13 @@ def Attention_unet_model(shape=(128, 128, 3),
 #--------------------------------------------------------------------------------------------------------------------#
 
 # ------------------------------------------------ RESIDUAL NETWORK -------------------------------------------------#
-def encoder_residual_block(input, num_filters, kernel_size=3,batch_norm=True, dropout=0):
+def encoder_residual_block(input, num_filters, kernel_size=3,batch_norm=True, dropout=0, dilation_rate=(1,1)):
     x = res_conv_block(x=input,
                        num_filters=num_filters,
                        kernel_size=kernel_size,
                        dropout=dropout,
-                       batch_normalization=batch_norm)
+                       batch_normalization=batch_norm,
+                       dilation_rate=dilation_rate)
 
     p = MaxPooling2D((2, 2))(x)
     return x, p
@@ -216,29 +219,29 @@ def Attention_residual_unet_model(shape=(128, 128, 3),
                                   kernel_size=3, dropout=0, batch_norm=True, l_r=0.0001, loss_func=dice_loss):
     inputs = Input((shape))
 
-    s1, p1 = encoder_residual_block(inputs, num_filters, kernel_size=kernel_size, batch_norm=batch_norm, dropout=dropout)
+    s1, p1 = encoder_residual_block(inputs, num_filters, kernel_size=kernel_size, batch_norm=batch_norm, dropout=0)
     s2, p2 = encoder_residual_block(p1, filter_multiplier[0] * num_filters, kernel_size=kernel_size, batch_norm=batch_norm, dropout=dropout)
-    s3, p3 = encoder_residual_block(p2, filter_multiplier[1] * num_filters, kernel_size=kernel_size, batch_norm=batch_norm, dropout=dropout)
-    s4, p4 = encoder_residual_block(p3, filter_multiplier[2] * num_filters, kernel_size=kernel_size, batch_norm=batch_norm, dropout=dropout)
+    s3, p3 = encoder_residual_block(p2, filter_multiplier[1] * num_filters, kernel_size=kernel_size, batch_norm=batch_norm, dropout=dropout, dilation_rate=2)
+    s4, p4 = encoder_residual_block(p3, filter_multiplier[2] * num_filters, kernel_size=kernel_size, batch_norm=batch_norm, dropout=dropout, dilation_rate=3)
 
     b1 = res_conv_block(x=p4, num_filters=filter_multiplier[3]*num_filters, kernel_size=kernel_size,
-                              dropout=dropout, batch_normalization=batch_norm)  # Bridge
+                              dropout=dropout, batch_normalization=batch_norm, dilation_rate=4)  # Bridge
 
     gatting_4 = gating_signal(b1, filter_multiplier[2] * num_filters, batch_norm)
     att_4 = attention_block(s4, gatting_4, filter_multiplier[2] * num_filters, name="attention_1")
-    d1 = decoder_residual_block(b1, att_4, filter_multiplier[2] * num_filters, kernel_size, dropout=0.1, batch_norm=batch_norm)
+    d1 = decoder_residual_block(b1, att_4, filter_multiplier[2] * num_filters, kernel_size, dropout=dropout, batch_norm=batch_norm)
 
     gating_3 = gating_signal(d1, filter_multiplier[1] * num_filters, batch_norm)
     att_3 = attention_block(s3, gating_3, filter_multiplier[1] * num_filters, name="attention_2")
-    d2 = decoder_residual_block(d1, att_3, filter_multiplier[1] * num_filters, kernel_size, dropout=0.1, batch_norm=batch_norm)
+    d2 = decoder_residual_block(d1, att_3, filter_multiplier[1] * num_filters, kernel_size, dropout=dropout, batch_norm=batch_norm)
 
     gating_2 = gating_signal(d2, filter_multiplier[0] * num_filters, batch_norm)
     att_2 = attention_block(s2, gating_2, filter_multiplier[0] * num_filters, name="attention_3")
-    d3 = decoder_residual_block(d2, att_2, filter_multiplier[0] * num_filters, kernel_size, dropout=0.1, batch_norm=batch_norm)
+    d3 = decoder_residual_block(d2, att_2, filter_multiplier[0] * num_filters, kernel_size, dropout=dropout, batch_norm=batch_norm)
 
     gating_1 = gating_signal(d3, num_filters, batch_norm)
     att_1 = attention_block(s1, gating_1, num_filters, name="attention_4")
-    d4 = decoder_residual_block(d3, att_1, num_filters, kernel_size, dropout=0.1, batch_norm=batch_norm)
+    d4 = decoder_residual_block(d3, att_1, num_filters, kernel_size, dropout=0, batch_norm=batch_norm)
 
     outputs = Conv2D(1, (1, 1))(d4)
     outputs = tf.keras.layers.Activation("sigmoid")(outputs)
