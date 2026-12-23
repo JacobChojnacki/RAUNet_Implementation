@@ -17,7 +17,7 @@ Two neural networks that read a breast ultrasound image. One **outlines the tumo
 
 | Task | Tested on | Score |
 | --- | --- | --- |
-| Normal, benign or malignant | 46 images the network has never seen | **accuracy 84.8%** (95% CI 74 to 93), kappa 0.75, AUROC 0.95 |
+| Normal, benign or malignant | 46 test images without copies in the training set | **accuracy 84.8%** (95% CI 74 to 93), kappa 0.75, AUROC 0.95 |
 | Outline the tumour | validation images from 2022 | **IoU 0.753**, probably somewhat too high |
 
 **Repeated images.** The dataset contains many scans more than once, as [Pawłowska et al. (2023)](https://doi.org/10.1016/j.dib.2023.109247) showed. The networks were trained in 2022 on a random split, before this was known, so some test images had a copy in the training set. For the classifier, that was 32 of 78 images. They are left out of the score above; with them, the accuracy was 89.7%. For the outlines, the split was not saved, so the score cannot be corrected. In a random split of this size, about 4 in 10 test images have such a copy.
@@ -29,9 +29,9 @@ The new code finds the copies and removes them before it splits the data, and a 
 
 <br>
 
-![Confusion matrix and ROC curves of the classifier on 46 unseen images](reports/classification/summary.png)
+![Confusion matrix and ROC curves of the classifier on 46 test images]((reports/classification/summary.png)
 
-*The classifier on the 46 unseen images.*
+*The classifier on the 46 test images without copies.*
 
 ![Loss and IoU during training](reports/segmentation/learning_curves.png)
 
@@ -43,6 +43,7 @@ The new code finds the copies and removes them before it splits the data, and a 
 
 - **IoU 0.753** is the best validation epoch of the best of four training runs, which also makes it optimistic.
 - The classifier's split had a fixed seed, so it can be repeated. On all 78 images this code gives exactly the original accuracy. Both scores are in [`metrics.json`](reports/classification/metrics.json).
+- The 2022 code had no third, separate set, so the test images may also have been used to choose the best version of the classifier.
 - All scores are in [`reports`](reports), with one row per image in `predictions.csv`.
 
 </details>
