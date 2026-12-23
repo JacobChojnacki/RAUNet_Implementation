@@ -1,0 +1,30 @@
+# Tell normal, benign and malignant images apart.
+# raunet fit --config configs/classification.yaml
+model:
+  class_path: raunet.tasks.ClassificationTask
+  init_args:
+    model:
+      class_path: raunet.models.DualPathClassifier
+      init_args:
+        image_size: 128
+        channels: [32, 64, 96, 128, 160]
+        dropout: 0.3
+    learning_rate: 0.001
+
+data:
+  image_size: 128
+  batch_size: 32
+  fold: 0
+
+trainer:
+  max_epochs: 100
+  log_every_n_steps: 10
+  logger:
+    - class_path: lightning.pytorch.loggers.CSVLogger  # also holds config.yaml and checkpoints
+      init_args: {save_dir: runs, name: classification}
+    - class_path: lightning.pytorch.loggers.TensorBoardLogger
+      init_args: {save_dir: runs/tensorboard, name: classification}
+  callbacks:
+    - class_path: lightning.pytorch.callbacks.ModelCheckpoint
+      init_args: {monitor: val/auroc, mode: max, filename: best}
+    - class_path: lightning.pytorch.callbacks.LearningRateMonitor

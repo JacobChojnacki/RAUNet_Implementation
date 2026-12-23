@@ -1,83 +1,77 @@
 [build-system]
-requires      = ["setuptools", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.11,<0.15"]
+build-backend = "uv_build"
 
 [project]
-name        = "raunet"
-version     = "0.0.1"
-description = "Codebase for RAUNet. - Residual Attention U-Net for Semantic Segmentation of Remote Sensing Images in breast cancer detection."
-readme      = "README.md"
-requires-python = ">= 3.10, < 3.12"
-
-# Mapped strictly from your Linux environment.yml
+name = "raunet"
+version = "1.0.0"
+description = "Residual Attention U-Net for finding and classifying breast tumours on ultrasound, in PyTorch Lightning."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Jakub Chojnacki" }]
+keywords = ["medical-imaging", "segmentation", "ultrasound", "u-net", "attention", "pytorch-lightning"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+requires-python = ">=3.12"
 dependencies = [
-    "tensorflow==2.11.0",
-    "numpy==1.24.0",
-    "scikit-learn==1.2.0",
-    "scikit-image==0.19.3",
-    "scipy==1.9.3",
-    "pandas==1.5.2",
-    "matplotlib==3.6.2",
-    "seaborn==0.12.1",
-    "imageio==2.23.0",
-    "opencv-python==4.6.0.66",
-    "pillow==9.3.0",
-    "segmentation-models==1.0.1",
-    "tf-explain==0.3.1",
-    "graphviz==0.20.1",
-    "pydot==1.4.2",
-    "plot-model==0.20",
-    "requests==2.28.1",
-    "pyyaml==6.0",
-    "tqdm" # Highly recommended to add if you use progress bars, though not in your env list explicitly
+    "jsonargparse[signatures]>=4.39",
+    "lightning>=2.6.4",  # 2.6.2 and 2.6.3 were malicious uploads (PYSEC-2026-508)
+    "matplotlib>=3.10",
+    "numpy>=2.0",
+    "pillow>=11.0",
+    "scikit-learn>=1.6",
+    "tensorboard>=2.19",
+    "torch>=2.8",
+    "torchmetrics>=1.8",
+    "torchvision>=0.23",
 ]
 
-[project.optional-dependencies]
-# Updated to match environment.yml versions
-jupyter = [
-    "notebook==6.5.2",
-    "ipywidgets==8.0.4",
-    "ipykernel==6.19.4",
-    "jupyterlab-widgets==3.0.5",
-]
-
-# Linting was not in your env file, so I kept these as you had them
-lint = [
-    "black ~= 22.6",
-    "autoflake ~= 1.4",
-    "flake8 ~= 4.0",
-    "flake8-docstrings ~= 1.6",
-    "pyproject-flake8 ~= 0.0.1a4",
-    "isort ~= 5.10",
-    "pymarkdownlnt ~= 0.9",
-    "pre-commit ~= 2.20",
-]
-dev = ["raunet[jupyter, lint]"]
+[project.scripts]
+raunet = "raunet.cli:main"
+raunet-predict = "raunet.predict:main"
+raunet-report = "raunet.evaluation.report:main"
 
 [project.urls]
-# Add your repository URL here if you have one
+Repository = "https://github.com/JacobChojnacki/RAUNet_Implementation"
 
-[tool.setuptools.packages.find]
-where = ["src"]
-
-[tool.black]
-line_length = 120
-
-[tool.flake8]
-extend_exclude = [".venv/", "build/", "dist/", "docs/"]
-per_file_ignores = ["**/_[a-z]*.py:D", "tests/*.py:D", "*.pyi:D"]
-ignore = [
-    "D", # pydocstyle
-    "E", # pycodestyle
-    "W", # pycodestyle
+[dependency-groups]
+dev = [
+    "mypy>=1.18",
+    "pre-commit>=4.0",
+    "pytest>=8.4",
+    "pytest-cov>=6.0",
+    "ruff>=0.13",
 ]
-ignore_decorators = "property" # https://github.com/PyCQA/pydocstyle/pull/546
 
-[tool.isort]
-profile             = "black"
-line_length         = 120
-order_by_type       = true
-lines_between_types = 1
-combine_as_imports  = true
-force_grid_wrap     = 2
-known_first_party   = "raunet"
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["B", "C4", "D", "E", "F", "I", "N", "NPY", "PT", "RUF", "SIM", "UP", "W"]
+ignore = ["D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.pep8-naming]
+ignore-names = ["L", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+
+[tool.mypy]
+files = ["src"]
+disallow_untyped_defs = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = ["ignore::DeprecationWarning", "ignore:.*does not have many workers.*"]
