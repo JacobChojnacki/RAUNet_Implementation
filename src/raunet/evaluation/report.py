@@ -1,6 +1,7 @@
 """Score trained networks and draw the figures.
 
-One weights file is tested on the images it has not seen. Files from several folds of a
+One weights file is tested on the images it has not seen. Test images with a copy among the
+training images do not count, because the network has seen them. Files from several folds of a
 cross-validation are tested on their own fold each and pooled. If a file does not say which
 images were used for training, all images are used and the report says ``"held_out": false``.
 """
@@ -84,6 +85,11 @@ def classification_scores(truth: np.ndarray, probability: np.ndarray) -> dict[st
     return {name: _score(statistic, size) for name, statistic in statistics.items()}
 
 
+def _labels(predictions: Sequence[Prediction]) -> tuple[np.ndarray, np.ndarray]:
+    truth = np.array([CLASS_NAMES.index(p.label) for p in predictions])
+    return truth, np.stack([p.probability for p in predictions])
+
+
 def seen_copies(splits: dict[str, list[str]], samples: Sequence[Sample]) -> set[str]:
     """Names of test images that have a copy among the training images."""
     train, test = set(splits["train"]), set(splits["test"])
@@ -125,6 +131,8 @@ def build_report(
             copies |= seen_copies(weights.splits, samples)
     if len({p.name for p in predictions}) < len(predictions):
         raise ValueError("the test sets overlap: use one weights file per fold")
+    everything = predictions
+    predictions = [p for p in everything if p.name not in copies]
     write_predictions(predictions, output / "predictions.csv")
 
     report: dict[str, Any] = {"images": len(predictions), "held_out": held_out}
@@ -133,14 +141,12 @@ def build_report(
         figures.dice_distribution(predictions, output / "dice.png")
         figures.segmentation_examples(predictions, output / "examples.png")
     else:
-        truth = np.array([CLASS_NAMES.index(p.label) for p in predictions])
-        probability = np.stack([p.probability for p in predictions])
+        truth, probability = _labels(predictions)
         report["scores"] = classification_scores(truth, probability)
         if copies:
-            new = np.array([p.name not in copies for p in predictions])
-            report["without_copies"] = {
-                "images": int(new.sum()),
-                "scores": classification_scores(truth[new], probability[new]),
+            report["with_copies"] = {
+                "images": len(everything),
+                "scores": classification_scores(*_labels(everything)),
             }
         figures.classification_summary(truth, probability, output / "summary.png")
 

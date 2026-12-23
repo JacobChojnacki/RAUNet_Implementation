@@ -75,6 +75,15 @@ def test_folds_cover_every_image_once_without_overlap(busi_root):
     assert sorted(tested) == sorted(s.name for s in scan_busi(busi_root))
 
 
+def test_copies_never_end_up_in_two_parts(root_with_copies):
+    groups = group_duplicates(scan_busi(root_with_copies))
+    for fold in range(5):
+        parts = BusiDataModule(str(root_with_copies), fold=fold).split().values()
+        for group in groups:
+            names = {sample.name for sample in group}
+            assert sum(any(s.name in names for s in samples) for samples in parts) <= 1
+
+
 def test_split_is_repeatable(busi_root):
     assert BusiDataModule(str(busi_root)).split() == BusiDataModule(str(busi_root)).split()
 
