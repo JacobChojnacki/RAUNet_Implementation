@@ -9,9 +9,11 @@ Two neural networks that read a breast ultrasound image. One **outlines the tumo
 
 ![Animation: the network looks at an ultrasound image, outlines the tumour and names the class, for four images](docs/demo.gif)
 
+**[Try the demo in your browser](https://huggingface.co/spaces/jacobchojnacki/breast-ultrasound)**, with the example images or your own. Images stay on your computer.
+
 *Real results of the published networks on four test images of the classifier. The last one is a mistake: the outline is right, but a malignant tumour is called benign. The outlining network may have seen these images in training.*
 
-> This is a student research project, not a medical device.
+> This is a student research project, not a medical device. Do not use it for diagnosis, and do not open images that show patient data.
 
 ## Results
 
@@ -77,14 +79,14 @@ uv run raunet-predict path/to/ultrasound.png --output result.png
 
 This prints the probability of each class and saves the image with the outline.
 
-[`demo`](demo) is a web page that does the same in the browser, so the image never leaves the computer. To open it on your own machine:
+The code of the [demo](demo) is here too. To run it on your own machine:
 
 ```bash
 uv run scripts/export_onnx.py
 python -m http.server --directory demo
 ```
 
-Then go to http://localhost:8000. Do not use the results for diagnosis, and do not open images that show patient data.
+Then go to http://localhost:8000.
 
 ## Data
 
