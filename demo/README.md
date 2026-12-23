@@ -7,8 +7,10 @@ sdk: static
 app_file: index.html
 pinned: false
 license: mit
-short_description: Outlines and classifies tumours, in your browser
+short_description: My BSc thesis from 2022, now in your browser
 ---
+
+**Originally my BSc engineering thesis project (2022).** The models are from that time; the code was modernised in 2026.
 
 Two neural networks read a breast ultrasound image. One outlines the tumour, the other says whether the image is normal, benign or malignant.
 
