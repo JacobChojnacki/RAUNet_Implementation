@@ -5,7 +5,9 @@
 ![PyTorch Lightning](https://img.shields.io/badge/PyTorch-Lightning-6a4ce2)
 [![MIT license](https://img.shields.io/badge/license-MIT-666666)](LICENSE)
 
-Two neural networks that read a breast ultrasound image. One **outlines the tumour**, the other says whether the image is **normal, benign or malignant**. They come from my BSc thesis and are now a tested PyTorch Lightning project.
+Two neural networks that read a breast ultrasound image. One **outlines the tumour**, the other says whether the image is **normal, benign or malignant**.
+
+> **Originally my BSc engineering thesis project (2022).** The models are from that time; the code was modernised in 2026.
 
 ![Animation: the network looks at an ultrasound image, outlines the tumour and names the class, for four images](docs/demo.gif)
 
