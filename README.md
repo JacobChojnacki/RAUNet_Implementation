@@ -7,9 +7,9 @@
 
 Two neural networks that read a breast ultrasound image. One **outlines the tumour**, the other says whether the image is **normal, benign or malignant**. They come from my BSc thesis and are now a tested PyTorch Lightning project.
 
-![Six ultrasound images with the outline drawn by radiologists, the outline from the network and a map of its attention](reports/segmentation/examples.png)
+![Animation: the network looks at an ultrasound image, outlines the tumour and names the class, for four images](docs/demo.gif)
 
-*Good, typical and poor results, chosen by rank and not by hand: the 90th, 50th and 10th percentile of Dice in each class. They come from the whole dataset, so most of these images were also used for training.*
+*Real results of the published networks on four test images of the classifier. The last one is a mistake: the outline is right, but a malignant tumour is called benign. The outlining network may have seen these images in training.*
 
 > This is a student research project, not a medical device.
 
@@ -19,6 +19,10 @@ Two neural networks that read a breast ultrasound image. One **outlines the tumo
 | --- | --- | --- |
 | Normal, benign or malignant | 46 test images without copies in the training set | **accuracy 84.8%** (95% CI 74 to 93), kappa 0.75, AUROC 0.95 |
 | Outline the tumour | validation images from 2022 | **IoU 0.753**, probably somewhat too high |
+
+![Six ultrasound images with the outline drawn by radiologists, the outline from the network and a map of its attention](reports/segmentation/examples.png)
+
+*Good, typical and poor results, chosen by rank and not by hand: the 90th, 50th and 10th percentile of Dice in each class. They come from the whole dataset, so most of these images were also used for training.*
 
 **Repeated images.** The dataset contains many scans more than once, as [Pawłowska et al. (2023)](https://doi.org/10.1016/j.dib.2023.109247) showed. The networks were trained in 2022 on a random split, before this was known, so some test images had a copy in the training set. For the classifier, that was 32 of 78 images. They are left out of the score above; with them, the accuracy was 89.7%. For the outlines, the split was not saved, so the score cannot be corrected. In a random split of this size, about 4 in 10 test images have such a copy.
 
@@ -73,6 +77,15 @@ uv run raunet-predict path/to/ultrasound.png --output result.png
 
 This prints the probability of each class and saves the image with the outline.
 
+[`demo`](demo) is a web page that does the same in the browser, so the image never leaves the computer. To open it on your own machine:
+
+```bash
+uv run scripts/export_onnx.py
+python -m http.server --directory demo
+```
+
+Then go to http://localhost:8000. Do not use the results for diagnosis, and do not open images that show patient data.
+
 ## Data
 
 [Dataset of breast ultrasound images](https://doi.org/10.1016/j.dib.2019.104863) (Al-Dhabyani et al., 2020): 780 images of 600 patients, with outlines. Download it from [Kaggle](https://www.kaggle.com/datasets/aryashah2k/breast-ultrasound-images-dataset):
@@ -106,6 +119,8 @@ src/raunet/
   tasks/              what to optimise and measure (Lightning modules)
   evaluation/         scores with confidence intervals, figures, reports
   losses.py  weights.py  predict.py  cli.py
+demo/                 the web page, which runs the networks with ONNX Runtime Web
+scripts/              conversion of the weights, export for the demo, the animation
 weights/              trained networks and the original training history
 reports/              scores and figures of the published networks
 tests/                unit tests, a full training run on synthetic images,
