@@ -2,6 +2,7 @@
 /data/
 /runs/
 /prediction.png
+/demo/models/
 
 # Python
 .venv/
