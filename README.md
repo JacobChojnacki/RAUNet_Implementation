@@ -29,7 +29,7 @@ The new code finds the copies and removes them before it splits the data, and a 
 
 <br>
 
-![Confusion matrix and ROC curves of the classifier on 46 test images]((reports/classification/summary.png)
+![Confusion matrix and ROC curves of the classifier on 46 test images](reports/classification/summary.png)
 
 *The classifier on the 46 test images without copies.*
 
