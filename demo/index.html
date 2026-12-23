@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Breast tumours on ultrasound</title>
+    <meta name="description" content="Two neural networks outline and classify a tumour on an ultrasound image, in your browser." />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Breast tumours on ultrasound</h1>
+        <p>One neural network outlines the tumour. Another says whether the image is normal, benign or malignant. Pick an example or open your own image.</p>
+      </header>
+
+      <p class="notice"><strong>A student research project, not a medical device.</strong> Do not use it for diagnosis. Do not open images that show patient data.</p>
+
+      <section class="work" aria-label="Demo">
+        <div>
+          <div class="stage" id="stage">
+            <canvas id="canvas" width="640" height="512" role="img" aria-label="Ultrasound image with the result"></canvas>
+            <p id="status" role="status">Loading the networks, about 20 MB…</p>
+          </div>
+          <div class="views" role="group" aria-label="What to show on the image">
+            <button type="button" data-view="outline" aria-pressed="true">Outline</button>
+            <button type="button" data-view="attention" aria-pressed="false">Where it looks</button>
+            <button type="button" data-view="image" aria-pressed="false">Image only</button>
+          </div>
+        </div>
+
+        <div class="side">
+          <h2>Result</h2>
+          <ul class="bars" id="bars"></ul>
+          <p id="summary"></p>
+          <p id="truth"></p>
+
+          <h2>Examples</h2>
+          <div class="examples" id="examples"></div>
+          <label class="open">
+            <input type="file" id="file" accept="image/*" />
+            <span>Open an image</span>
+          </label>
+          <p class="small">You can also drop an image on the picture. It stays on your device: both networks run in your browser.</p>
+        </div>
+      </section>
+
+      <footer>
+        <p>The networks know only breast ultrasound. They give an answer for any other picture too, but it means nothing. On 46 test images, the class was right for 85%. The classifier was not trained on the four examples. The outlining network may have been, because the list of its training images was not saved.</p>
+        <p>By <a href="https://jacobchojnacki.github.io">Jakub Chojnacki</a>. <a href="https://github.com/JacobChojnacki/RAUNet_Implementation">Code and results</a>. Example images: <a href="https://doi.org/10.1016/j.dib.2019.104863">Al-Dhabyani et al., 2020</a>.</p>
+      </footer>
+    </main>
+  </body>
+</html>
